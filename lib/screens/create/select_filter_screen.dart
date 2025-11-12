@@ -272,29 +272,28 @@ class _FilterCard extends StatelessWidget {
           // Info
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     filter.name,
-                    style: AppTextStyles.bodyMedium.copyWith(fontSize: 12),
+                    style: AppTextStyles.bodyMedium.copyWith(fontSize: 10),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
                   Row(
                     children: [
                       Icon(
                         Icons.repeat,
-                        size: 10,
+                        size: 8,
                         color: AppColors.textSecondary,
                       ),
                       const SizedBox(width: 2),
                       Text(
                         '${filter.usedCount}',
-                        style: AppTextStyles.caption.copyWith(fontSize: 9),
+                        style: AppTextStyles.caption.copyWith(fontSize: 8),
                       ),
                     ],
                   ),
