@@ -118,7 +118,7 @@ class _NavItem extends StatelessWidget {
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeInOut,
-                  padding: EdgeInsets.all(isCenter && isSelected ? 6 : 5),
+                  padding: EdgeInsets.all(isCenter && isSelected ? 5 : 5),
                   decoration: BoxDecoration(
                     gradient: isSelected
                         ? (isCenter
