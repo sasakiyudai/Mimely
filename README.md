@@ -15,12 +15,35 @@ lib/
 └── supabase_config.dart  # Supabase設定
 ```
 
-## セットアップ
+## クイックスタート（Makefile使用）
+
+このプロジェクトにはMakefileが含まれており、開発を簡単に始められます。
+
+```bash
+# 初回セットアップ（依存関係 + Supabase起動）
+make setup
+
+# 開発環境起動
+make dev
+
+# iOSアプリ起動
+make ios
+
+# Androidアプリ起動
+make android
+
+# ヘルプ表示（全コマンド一覧）
+make help
+```
+
+## セットアップ（手動）
 
 ### 1. 依存関係のインストール
 
 ```bash
 flutter pub get
+# または
+make flutter-get
 ```
 
 ### 2. Supabaseのセットアップ
@@ -78,24 +101,74 @@ flutter pub get
 flutter run
 ```
 
-### Supabase管理コマンド
+## Makefileコマンド一覧
 
-```bash
-# ローカルSupabaseを起動
-supabase start
+### 開発環境管理
 
-# ローカルSupabaseを停止
-supabase stop
+| コマンド | 説明 |
+|---------|------|
+| `make setup` | 初回セットアップ（依存関係 + Supabase起動） |
+| `make dev` | 開発環境起動（Supabase） |
+| `make dev-stop` | 開発環境停止 |
+| `make dev-status` | 開発環境のステータス確認 |
+| `make clean` | キャッシュとビルドファイルをクリーン |
 
-# データベースのステータス確認
-supabase status
+### Supabase管理
 
-# 新しいマイグレーションを作成
-supabase migration new <migration_name>
+| コマンド | 説明 |
+|---------|------|
+| `make supabase-start` | Supabaseローカル環境を起動 |
+| `make supabase-stop` | Supabaseローカル環境を停止 |
+| `make supabase-reset` | Supabaseをリセット（全スキーマ再適用） |
+| `make supabase-status` | Supabaseステータス確認 |
+| `make open-studio` | Supabase StudioをブラウザでOpen |
 
-# データベースをリセット（全データ削除）
-supabase db reset
-```
+### Flutter開発
+
+| コマンド | 説明 |
+|---------|------|
+| `make flutter-get` | 依存関係を取得 |
+| `make flutter-clean` | Flutterビルドキャッシュをクリーン |
+| `make flutter-analyze` | 静的解析 |
+| `make format` | コードフォーマット |
+| `make test` | テスト実行 |
+
+### アプリ起動
+
+| コマンド | 説明 |
+|---------|------|
+| `make ios` | iOSシミュレーターでアプリ起動 |
+| `make android` | Androidエミュレーターでアプリ起動 |
+| `make ios-release` | iOS実機でReleaseモード実行 |
+| `make android-release` | Android実機でReleaseモード実行 |
+
+### データベース管理
+
+| コマンド | 説明 |
+|---------|------|
+| `make db-migration-new NAME=xxx` | 新しいマイグレーションを作成 |
+| `make db-reset` | データベースリセット |
+| `make db-shell` | PostgreSQLシェルを起動 |
+| `make db-dump` | データベースをダンプ |
+
+### ログ確認
+
+| コマンド | 説明 |
+|---------|------|
+| `make dev-logs` | 全ログをリアルタイム表示 |
+| `make logs-db` | データベースログ |
+| `make logs-api` | APIログ |
+| `make logs-studio` | Studioログ |
+| `make ps-supabase` | Supabaseコンテナ一覧 |
+
+### ユーティリティ
+
+| コマンド | 説明 |
+|---------|------|
+| `make devices` | 利用可能なデバイス一覧 |
+| `make doctor` | Flutter Doctorを実行 |
+| `make upgrade` | パッケージをアップグレード |
+| `make help` | 全コマンドのヘルプを表示 |
 
 ## 主な機能
 
