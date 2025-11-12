@@ -201,6 +201,14 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
+              const SizedBox(height: 8),
+              Text(
+                'Error: $error',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.error,
+                ),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => context.pop(),

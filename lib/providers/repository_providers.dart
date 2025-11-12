@@ -4,6 +4,7 @@ import '../repositories/generated_media_repository.dart';
 import '../repositories/filter_repository.dart';
 import '../repositories/storage_repository.dart';
 import '../repositories/media_asset_repository.dart';
+import '../repositories/chat_repository.dart';
 import '../services/ai_generation_service.dart';
 import '../services/media_service.dart';
 import 'supabase_provider.dart';
@@ -47,4 +48,10 @@ final aiGenerationServiceProvider = Provider<AIGenerationService>((ref) {
 // Media service provider
 final mediaServiceProvider = Provider<MediaService>((ref) {
   return MediaService();
+});
+
+// Chat repository provider
+final chatRepositoryProvider = Provider<ChatRepository>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  return ChatRepository(supabase);
 });
