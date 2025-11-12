@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../feed/feed_screen.dart';
 import '../trends/trends_screen.dart';
 import '../profile/profile_screen.dart';
+import '../create/create_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -67,7 +68,11 @@ class _MainScreenState extends State<MainScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          // TODO: Navigate to create screen
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const CreateScreen(),
+            ),
+          );
         },
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,

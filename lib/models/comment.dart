@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'user_profile.dart';
 
 part 'comment.g.dart';
 
@@ -15,6 +16,10 @@ class Comment {
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
+  // Nested objects (for joins)
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final UserProfile? user;
+
   Comment({
     required this.id,
     required this.userId,
@@ -22,6 +27,7 @@ class Comment {
     required this.content,
     required this.createdAt,
     required this.updatedAt,
+    this.user,
   });
 
   factory Comment.fromJson(Map<String, dynamic> json) =>

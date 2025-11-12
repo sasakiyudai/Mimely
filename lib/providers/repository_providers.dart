@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/generated_media_repository.dart';
 import '../repositories/filter_repository.dart';
+import '../repositories/storage_repository.dart';
+import '../repositories/media_asset_repository.dart';
 import 'supabase_provider.dart';
 
 // Auth repository provider
@@ -20,4 +22,16 @@ final generatedMediaRepositoryProvider = Provider<GeneratedMediaRepository>((ref
 final filterRepositoryProvider = Provider<FilterRepository>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
   return FilterRepository(supabase);
+});
+
+// Storage repository provider
+final storageRepositoryProvider = Provider<StorageRepository>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  return StorageRepository(supabase);
+});
+
+// Media asset repository provider
+final mediaAssetRepositoryProvider = Provider<MediaAssetRepository>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  return MediaAssetRepository(supabase);
 });

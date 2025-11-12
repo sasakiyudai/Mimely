@@ -1,6 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/generated_media.dart';
 import '../models/comment.dart';
+import '../models/filter.dart';
+import '../models/user_profile.dart';
 
 class GeneratedMediaRepository {
   final SupabaseClient _supabase;
@@ -38,13 +40,16 @@ class GeneratedMediaRepository {
         .toList();
   }
 
-  // Get single generated media
+  // Get single generated media with nested data
   Future<GeneratedMedia?> getMediaById(String id) async {
-    final response =
-        await _supabase.from('generated_media').select().eq('id', id).maybeSingle();
+    final response = await _supabase
+        .from('generated_media')
+        .select('*, filters(*), profiles(*)')
+        .eq('id', id)
+        .maybeSingle();
 
     if (response == null) return null;
-    return GeneratedMedia.fromJson(response);
+    return _parseGeneratedMediaWithRelations(response);
   }
 
   // Create generated media record
@@ -99,7 +104,30 @@ class GeneratedMediaRepository {
     await _supabase.from('generated_media').update(updates).eq('id', id);
   }
 
-  // Like/Unlike media
+  // Like media
+  Future<void> likeMedia(String mediaId) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not authenticated');
+
+    await _supabase.from('likes').insert({
+      'user_id': user.id,
+      'generated_media_id': mediaId,
+    });
+  }
+
+  // Unlike media
+  Future<void> unlikeMedia(String mediaId) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not authenticated');
+
+    await _supabase
+        .from('likes')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('generated_media_id', mediaId);
+  }
+
+  // Like/Unlike media (toggle)
   Future<void> toggleLike(String mediaId) async {
     final user = _supabase.auth.currentUser;
     if (user == null) throw Exception('User not authenticated');
@@ -114,17 +142,10 @@ class GeneratedMediaRepository {
 
     if (existing != null) {
       // Unlike
-      await _supabase
-          .from('likes')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('generated_media_id', mediaId);
+      await unlikeMedia(mediaId);
     } else {
       // Like
-      await _supabase.from('likes').insert({
-        'user_id': user.id,
-        'generated_media_id': mediaId,
-      });
+      await likeMedia(mediaId);
     }
   }
 
@@ -143,15 +164,90 @@ class GeneratedMediaRepository {
     return response != null;
   }
 
-  // Get comments for media
+  // Get comments for media with user data
   Future<List<Comment>> getComments(String mediaId) async {
     final response = await _supabase
         .from('comments')
-        .select()
+        .select('*, profiles(*)')
         .eq('generated_media_id', mediaId)
         .order('created_at', ascending: false);
 
-    return (response as List).map((json) => Comment.fromJson(json)).toList();
+    return (response as List)
+        .map((json) => _parseCommentWithUser(json))
+        .toList();
+  }
+
+  // Helper to parse GeneratedMedia with relations
+  GeneratedMedia _parseGeneratedMediaWithRelations(Map<String, dynamic> json) {
+    Filter? filter;
+    if (json['filters'] != null) {
+      filter = Filter.fromJson(json['filters']);
+    }
+
+    UserProfile? creator;
+    if (json['profiles'] != null) {
+      creator = UserProfile.fromJson(json['profiles']);
+    }
+
+    // Remove nested objects before parsing
+    final mediaJson = Map<String, dynamic>.from(json);
+    mediaJson.remove('filters');
+    mediaJson.remove('profiles');
+
+    final media = GeneratedMedia.fromJson(mediaJson);
+
+    // Create new instance with nested objects
+    return GeneratedMedia(
+      id: media.id,
+      userId: media.userId,
+      sourceMediaId: media.sourceMediaId,
+      filterId: media.filterId,
+      customPrompt: media.customPrompt,
+      resultStoragePath: media.resultStoragePath,
+      resultType: media.resultType,
+      thumbnailPath: media.thumbnailPath,
+      duration: media.duration,
+      width: media.width,
+      height: media.height,
+      aiProvider: media.aiProvider,
+      aiModel: media.aiModel,
+      generationTime: media.generationTime,
+      aiMetadata: media.aiMetadata,
+      status: media.status,
+      errorMessage: media.errorMessage,
+      likeCount: media.likeCount,
+      commentCount: media.commentCount,
+      remixCount: media.remixCount,
+      viewCount: media.viewCount,
+      isPublic: media.isPublic,
+      createdAt: media.createdAt,
+      updatedAt: media.updatedAt,
+      filter: filter,
+      creator: creator,
+    );
+  }
+
+  // Helper to parse Comment with user
+  Comment _parseCommentWithUser(Map<String, dynamic> json) {
+    final userJson = json['profiles'] as Map<String, dynamic>;
+    final user = UserProfile.fromJson(userJson);
+
+    // Remove nested object before parsing
+    final commentJson = Map<String, dynamic>.from(json);
+    commentJson.remove('profiles');
+
+    final comment = Comment.fromJson(commentJson);
+
+    // Create new instance with user
+    return Comment(
+      id: comment.id,
+      userId: comment.userId,
+      generatedMediaId: comment.generatedMediaId,
+      content: comment.content,
+      createdAt: comment.createdAt,
+      updatedAt: comment.updatedAt,
+      user: user,
+    );
   }
 
   // Add comment

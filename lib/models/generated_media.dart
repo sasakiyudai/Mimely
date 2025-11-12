@@ -1,4 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'filter.dart';
+import 'user_profile.dart';
 
 part 'generated_media.g.dart';
 
@@ -60,6 +63,12 @@ class GeneratedMedia {
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
+  // Nested objects (for joins)
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final Filter? filter;
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final UserProfile? creator;
+
   GeneratedMedia({
     required this.id,
     required this.userId,
@@ -85,7 +94,23 @@ class GeneratedMedia {
     this.isPublic = true,
     required this.createdAt,
     required this.updatedAt,
+    this.filter,
+    this.creator,
   });
+
+  // Helper getters
+  bool get isVideo => resultType == ResultType.video;
+
+  String get resultUrl {
+    final supabase = Supabase.instance.client;
+    return supabase.storage.from('generated-media').getPublicUrl(resultStoragePath);
+  }
+
+  String? get thumbnailUrl {
+    if (thumbnailPath == null) return null;
+    final supabase = Supabase.instance.client;
+    return supabase.storage.from('generated-media').getPublicUrl(thumbnailPath!);
+  }
 
   factory GeneratedMedia.fromJson(Map<String, dynamic> json) =>
       _$GeneratedMediaFromJson(json);
