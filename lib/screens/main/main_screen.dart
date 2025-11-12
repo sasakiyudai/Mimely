@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
-import '../feed/feed_screen.dart';
+import '../../core/theme/app_text_styles.dart';
 import '../trends/trends_screen.dart';
-import '../profile/profile_screen.dart';
 import '../create/create_screen.dart';
+import '../chat/chat_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -16,9 +16,9 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
   static const List<Widget> _screens = [
-    FeedScreen(),
-    TrendsScreen(),
-    ProfileScreen(),
+    TrendsScreen(), // Default screen - Trending filters
+    CreateScreen(), // Create AI memes
+    ChatScreen(), // Chat with friends (coming soon)
   ];
 
   void _onItemTapped(int index) {
@@ -30,56 +30,130 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_selectedIndex],
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        switchInCurve: Curves.easeInOut,
+        switchOutCurve: Curves.easeInOut,
+        child: _screens[_selectedIndex],
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: AppColors.divider,
-              width: 1,
-            ),
-          ),
-        ),
-        child: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: _onItemTapped,
-          backgroundColor: AppColors.surface,
-          indicatorColor: AppColors.inputBackground,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          height: 64,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined, color: AppColors.textSecondary),
-              selectedIcon: Icon(Icons.home, color: AppColors.primary),
-              label: 'Feed',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.trending_up_outlined, color: AppColors.textSecondary),
-              selectedIcon: Icon(Icons.trending_up, color: AppColors.primary),
-              label: 'Trends',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline, color: AppColors.textSecondary),
-              selectedIcon: Icon(Icons.person, color: AppColors.primary),
-              label: 'Profile',
+          color: AppColors.surface,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.shadow,
+              blurRadius: 12,
+              offset: const Offset(0, -2),
             ),
           ],
         ),
+        child: SafeArea(
+          child: Container(
+            height: 70,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _NavItem(
+                  icon: Icons.auto_awesome,
+                  selectedIcon: Icons.auto_awesome,
+                  label: 'Trend',
+                  isSelected: _selectedIndex == 0,
+                  onTap: () => _onItemTapped(0),
+                ),
+                _NavItem(
+                  icon: Icons.add_photo_alternate_outlined,
+                  selectedIcon: Icons.add_photo_alternate,
+                  label: 'Create',
+                  isSelected: _selectedIndex == 1,
+                  onTap: () => _onItemTapped(1),
+                  isCenter: true,
+                ),
+                _NavItem(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  selectedIcon: Icons.chat_bubble_rounded,
+                  label: 'Chat',
+                  isSelected: _selectedIndex == 2,
+                  onTap: () => _onItemTapped(2),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: () {
-      //     Navigator.of(context).push(
-      //       MaterialPageRoute(
-      //         builder: (context) => const CreateScreen(),
-      //       ),
-      //     );
-      //   },
-      //   backgroundColor: AppColors.primary,
-      //   foregroundColor: AppColors.onPrimary,
-      //   elevation: 2,
-      //   child: const Icon(Icons.add, size: 28),
-      // ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final bool isCenter;
+
+  const _NavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+    this.isCenter = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  padding: EdgeInsets.all(isCenter && isSelected ? 10 : 8),
+                  decoration: BoxDecoration(
+                    gradient: isSelected
+                        ? (isCenter
+                            ? AppColors.primaryGradient
+                            : LinearGradient(
+                                colors: [
+                                  AppColors.surfaceVariant,
+                                  AppColors.surfaceVariant,
+                                ],
+                              ))
+                        : null,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(
+                    isSelected ? selectedIcon : icon,
+                    size: isCenter ? 28 : 26,
+                    color: isSelected
+                        ? (isCenter ? AppColors.onPrimary : AppColors.primary)
+                        : AppColors.textTertiary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  style: AppTextStyles.label.copyWith(
+                    color: isSelected ? AppColors.primary : AppColors.textTertiary,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
