@@ -44,7 +44,11 @@ class GeneratedMediaRepository {
   Future<GeneratedMedia?> getMediaById(String id) async {
     final response = await _supabase
         .from('generated_media')
-        .select('*, filters(*), profiles(*)')
+        .select('''
+          *,
+          filters(*),
+          user:profiles!generated_media_user_id_profiles_fkey(*)
+        ''')
         .eq('id', id)
         .maybeSingle();
 
@@ -168,7 +172,7 @@ class GeneratedMediaRepository {
   Future<List<Comment>> getComments(String mediaId) async {
     final response = await _supabase
         .from('comments')
-        .select('*, profiles(*)')
+        .select('*, user:profiles!comments_user_id_profiles_fkey(*)')
         .eq('generated_media_id', mediaId)
         .order('created_at', ascending: false);
 
@@ -185,14 +189,14 @@ class GeneratedMediaRepository {
     }
 
     UserProfile? creator;
-    if (json['profiles'] != null) {
-      creator = UserProfile.fromJson(json['profiles']);
+    if (json['user'] != null) {
+      creator = UserProfile.fromJson(json['user']);
     }
 
     // Remove nested objects before parsing
     final mediaJson = Map<String, dynamic>.from(json);
     mediaJson.remove('filters');
-    mediaJson.remove('profiles');
+    mediaJson.remove('user');
 
     final media = GeneratedMedia.fromJson(mediaJson);
 
@@ -229,12 +233,12 @@ class GeneratedMediaRepository {
 
   // Helper to parse Comment with user
   Comment _parseCommentWithUser(Map<String, dynamic> json) {
-    final userJson = json['profiles'] as Map<String, dynamic>;
+    final userJson = json['user'] as Map<String, dynamic>;
     final user = UserProfile.fromJson(userJson);
 
     // Remove nested object before parsing
     final commentJson = Map<String, dynamic>.from(json);
-    commentJson.remove('profiles');
+    commentJson.remove('user');
 
     final comment = Comment.fromJson(commentJson);
 
