@@ -64,7 +64,7 @@ class MediaService {
 
       // Generate unique filename
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fileName = 'mimely_${timestamp}.${media.isVideo ? 'mp4' : 'png'}';
+      final fileName = 'mimely_$timestamp.${media.isVideo ? 'mp4' : 'png'}';
       final filePath = '${directory.path}/$fileName';
 
       // Download the file
@@ -72,10 +72,8 @@ class MediaService {
         media.resultUrl,
         filePath,
         onReceiveProgress: (received, total) {
-          if (total != -1) {
-            final progress = (received / total * 100).toStringAsFixed(0);
-            print('Download progress: $progress%');
-          }
+          // Progress tracking - could be used with a progress indicator
+          // Currently just downloads silently
         },
       );
 

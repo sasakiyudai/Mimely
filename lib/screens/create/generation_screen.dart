@@ -116,11 +116,8 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        // Prevent back button during generation
-        return _state == GenerationState.error || _state == GenerationState.completed;
-      },
+    return PopScope(
+      canPop: _state == GenerationState.error || _state == GenerationState.completed,
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
@@ -181,7 +178,7 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
           width: 80,
           height: 80,
           decoration: BoxDecoration(
-            color: AppColors.error.withOpacity(0.1),
+            color: AppColors.error.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Icon(

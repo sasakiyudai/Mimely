@@ -1,183 +1,177 @@
-# Mimely
+# Mimely 🎭
 
-FlutterとSupabaseを使用したモバイルアプリケーション
+**AI-Powered Meme Generation Platform**
 
-## プロジェクト構成
+Transform your photos and videos into viral social media content using cutting-edge AI technology. Built with Flutter and Supabase.
 
-```
-lib/
-├── models/         # データモデル
-├── screens/        # 画面
-├── services/       # ビジネスロジック・API呼び出し
-├── widgets/        # 共通ウィジェット
-├── utils/          # ユーティリティ関数
-├── main.dart       # アプリケーションのエントリーポイント
-└── supabase_config.dart  # Supabase設定
-```
+[![Flutter](https://img.shields.io/badge/Flutter-3.9.2-blue.svg)](https://flutter.dev/)
+[![Supabase](https://img.shields.io/badge/Supabase-Powered-green.svg)](https://supabase.com/)
 
-## クイックスタート（Makefile使用）
+## ✨ Features
 
-このプロジェクトにはMakefileが含まれており、開発を簡単に始められます。
+- 🎨 **AI-Powered Generation** - Create memes using OpenAI, Replicate, Runway, and Pika
+- 📱 **Social Platform** - Share, like, comment, and remix content
+- 🔍 **Smart Discovery** - Trending filters with algorithmic ranking
+- 👥 **User Profiles** - Follow users, build your community
+- 🎯 **Custom Filters** - Create and share your own AI prompts
+- 📥 **Download & Share** - Export your creations to any platform
+- 🌓 **Monochrome Design** - Clean, professional, world-class UI/UX
 
-```bash
-# 初回セットアップ（依存関係 + Supabase起動）
-make setup
-
-# 開発環境起動
-make dev
-
-# iOSアプリ起動
-make ios
-
-# Androidアプリ起動
-make android
-
-# ヘルプ表示（全コマンド一覧）
-make help
-```
-
-## セットアップ（手動）
-
-### 1. 依存関係のインストール
+## 🚀 Quick Start
 
 ```bash
+# Clone the repository
+git clone <repository-url>
+cd Mimely
+
+# Install dependencies
 flutter pub get
-# または
-make flutter-get
-```
 
-### 2. Supabaseのセットアップ
+# Start Supabase (local development)
+make supabase-start
 
-#### オプションA: ローカル開発環境（推奨）
-
-1. Supabase CLIがインストールされていることを確認：
-   ```bash
-   brew install supabase/tap/supabase
-   ```
-
-2. ローカルSupabaseを起動：
-   ```bash
-   supabase start
-   ```
-
-3. `.env`ファイルはすでにローカル設定済みです：
-   ```bash
-   SUPABASE_URL=http://127.0.0.1:54321
-   SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-   ```
-
-4. Supabase Studioにアクセス：
-   - URL: http://127.0.0.1:54323
-   - データベースの確認やテーブルの閲覧ができます
-
-#### オプションB: 本番環境のSupabase
-
-1. [Supabase](https://supabase.com/)でアカウントを作成し、新しいプロジェクトを作成
-2. プロジェクトの設定（Settings > API）から以下の情報を取得：
-   - Project URL
-   - Anon Key (public)
-3. `.env`ファイルの本番環境セクションをコメント解除して編集：
-   ```bash
-   SUPABASE_URL=https://your-project.supabase.co
-   SUPABASE_ANON_KEY=your_anon_key_here
-   ```
-
-**注意**: `.env`ファイルは`.gitignore`に含まれており、Gitにコミットされません。
-
-### 3. データベーススキーマ
-
-プロジェクトには以下のテーブルが含まれています：
-
-- **profiles**: ユーザープロファイル情報
-  - 認証時に自動的に作成されます
-  - Row Level Security (RLS) が有効
-  - ユーザーは自分のプロファイルのみ編集可能
-
-マイグレーションファイル: `supabase/migrations/20251112092646_initial_schema.sql`
-
-### 4. アプリケーションの実行
-
-```bash
+# Run the app
 flutter run
 ```
 
-## Makefileコマンド一覧
+For detailed setup instructions, see **[SETUP.md](SETUP.md)**.
 
-### 開発環境管理
+## 📱 Screenshots
 
-| コマンド | 説明 |
-|---------|------|
-| `make setup` | 初回セットアップ（依存関係 + Supabase起動） |
-| `make dev` | 開発環境起動（Supabase） |
-| `make dev-stop` | 開発環境停止 |
-| `make dev-status` | 開発環境のステータス確認 |
-| `make clean` | キャッシュとビルドファイルをクリーン |
+[Add screenshots here]
 
-### Supabase管理
+## 🏗️ Architecture
 
-| コマンド | 説明 |
-|---------|------|
-| `make supabase-start` | Supabaseローカル環境を起動 |
-| `make supabase-stop` | Supabaseローカル環境を停止 |
-| `make supabase-reset` | Supabaseをリセット（全スキーマ再適用） |
-| `make supabase-status` | Supabaseステータス確認 |
-| `make open-studio` | Supabase StudioをブラウザでOpen |
+```
+lib/
+├── core/          # Design system and theme
+├── models/        # Data models
+├── providers/     # State management (Riverpod)
+├── repositories/  # Data access layer
+├── screens/       # UI screens
+├── services/      # Business logic
+└── widgets/       # Reusable components
 
-### Flutter開発
+supabase/
+├── functions/     # Edge Functions (AI generation)
+└── migrations/    # Database schema
+```
 
-| コマンド | 説明 |
-|---------|------|
-| `make flutter-get` | 依存関係を取得 |
-| `make flutter-clean` | Flutterビルドキャッシュをクリーン |
-| `make flutter-analyze` | 静的解析 |
-| `make format` | コードフォーマット |
-| `make test` | テスト実行 |
+## 🛠️ Tech Stack
 
-### アプリ起動
+- **Frontend**: Flutter (Dart)
+- **Backend**: Supabase (PostgreSQL, Auth, Storage)
+- **State Management**: Riverpod
+- **Navigation**: GoRouter
+- **AI Providers**: OpenAI, Replicate, Runway, Pika
+- **Media**: Image Picker, Video Player, Cached Network Image
 
-| コマンド | 説明 |
-|---------|------|
-| `make ios` | iOSシミュレーターでアプリ起動 |
-| `make android` | Androidエミュレーターでアプリ起動 |
-| `make ios-release` | iOS実機でReleaseモード実行 |
-| `make android-release` | Android実機でReleaseモード実行 |
+## 📋 Prerequisites
 
-### データベース管理
+- Flutter SDK 3.9.2+
+- Dart SDK
+- Supabase CLI
+- AI API Keys (OpenAI, Replicate, Runway, or Pika)
 
-| コマンド | 説明 |
-|---------|------|
-| `make db-migration-new NAME=xxx` | 新しいマイグレーションを作成 |
-| `make db-reset` | データベースリセット |
-| `make db-shell` | PostgreSQLシェルを起動 |
-| `make db-dump` | データベースをダンプ |
+## 📚 Documentation
 
-### ログ確認
+- **[Setup Guide](SETUP.md)** - Complete setup and configuration instructions
+- **[API Documentation](supabase/README.md)** - Edge Functions and API reference
+- **[Database Schema](supabase/migrations/)** - Database structure and migrations
 
-| コマンド | 説明 |
-|---------|------|
-| `make dev-logs` | 全ログをリアルタイム表示 |
-| `make logs-db` | データベースログ |
-| `make logs-api` | APIログ |
-| `make logs-studio` | Studioログ |
-| `make ps-supabase` | Supabaseコンテナ一覧 |
+## 🎯 Core Features Implemented
 
-### ユーティリティ
+✅ User authentication (Email, Google, Apple)
+✅ Profile management with avatars
+✅ Media upload (images & videos)
+✅ AI generation with multiple providers
+✅ Real-time feed with infinite scroll
+✅ Comments and likes
+✅ Follow/unfollow system
+✅ Trending filters algorithm
+✅ Search functionality
+✅ Share and download
+✅ Custom filter creation
 
-| コマンド | 説明 |
-|---------|------|
-| `make devices` | 利用可能なデバイス一覧 |
-| `make doctor` | Flutter Doctorを実行 |
-| `make upgrade` | パッケージをアップグレード |
-| `make help` | 全コマンドのヘルプを表示 |
+## 🚧 Roadmap
 
-## 主な機能
+- [ ] Notifications system
+- [ ] Direct messaging
+- [ ] Advanced analytics
+- [ ] Video editing tools
+- [ ] Collaborative filters
+- [ ] Monetization features
 
-- Supabase認証サービス統合
-- 基本的なプロジェクト構造
-- Material Design 3対応
+## 🧪 Development
 
-## 開発リソース
+```bash
+# Install dependencies
+make setup
 
-- [Flutter Documentation](https://docs.flutter.dev/)
-- [Supabase Documentation](https://supabase.com/docs)
-- [Supabase Flutter Documentation](https://supabase.com/docs/reference/dart/introduction)
+# Run development server
+make dev
+
+# Run on iOS
+make ios
+
+# Run on Android
+make android
+
+# Run tests
+make test
+
+# View all commands
+make help
+```
+
+## 📦 Makefile Commands
+
+### Development
+- `make setup` - Initial setup (dependencies + Supabase)
+- `make dev` - Start development environment
+- `make ios` - Run on iOS simulator
+- `make android` - Run on Android emulator
+
+### Supabase
+- `make supabase-start` - Start local Supabase
+- `make supabase-stop` - Stop local Supabase
+- `make supabase-status` - Check Supabase status
+- `make open-studio` - Open Supabase Studio
+
+### Database
+- `make db-migration-new NAME=xxx` - Create new migration
+- `make db-reset` - Reset database
+- `make db-shell` - Open PostgreSQL shell
+
+See `make help` for all commands.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+[Your License Here]
+
+## 🙏 Acknowledgments
+
+- Built with [Flutter](https://flutter.dev/)
+- Powered by [Supabase](https://supabase.com/)
+- AI by OpenAI, Replicate, Runway, and Pika
+- Design inspiration from world-class social platforms
+
+## 📞 Support
+
+- 📧 Email: [your-email]
+- 🐛 Issues: [GitHub Issues](repository-issues-url)
+- 📖 Docs: See [SETUP.md](SETUP.md)
+
+---
+
+**Made with ❤️ and AI**
