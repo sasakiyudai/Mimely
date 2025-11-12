@@ -105,21 +105,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: IconButton(
-                            icon: const Icon(Icons.close, color: Colors.white),
-                            onPressed: () {
-                              if (context.canPop()) {
-                                context.pop();
-                              }
-                            },
-                          ),
-                        ),
-                        const Spacer(),
                         if (_selectedFile != null)
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -368,12 +353,12 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
 
   Widget _buildEmptyState() {
     return Container(
-      margin: const EdgeInsets.all(24),
+      margin: const EdgeInsets.all(16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: AppColors.surfaceGradient,
               borderRadius: BorderRadius.circular(24),
@@ -386,28 +371,29 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
               ],
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 100,
-                  height: 100,
+                  width: 70,
+                  height: 70,
                   decoration: BoxDecoration(
                     gradient: AppColors.primaryGradient,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: Icon(
                     Icons.add_photo_alternate,
-                    size: 48,
+                    size: 36,
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
                 Text(
                   'Select Your Media',
                   style: AppTextStyles.h2.copyWith(
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
                 Text(
                   'Choose a photo or video from your gallery,\nor take a new one with your camera',
                   style: AppTextStyles.body.copyWith(
@@ -415,7 +401,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -438,7 +424,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

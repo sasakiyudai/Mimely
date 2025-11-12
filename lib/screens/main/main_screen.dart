@@ -111,14 +111,14 @@ class _NavItem extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(16),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 3),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeInOut,
-                  padding: EdgeInsets.all(isCenter && isSelected ? 10 : 8),
+                  padding: EdgeInsets.all(isCenter && isSelected ? 6 : 5),
                   decoration: BoxDecoration(
                     gradient: isSelected
                         ? (isCenter
@@ -130,24 +130,26 @@ class _NavItem extends StatelessWidget {
                                 ],
                               ))
                         : null,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     isSelected ? selectedIcon : icon,
-                    size: isCenter ? 28 : 26,
+                    size: isCenter ? 24 : 22,
                     color: isSelected
                         ? (isCenter ? AppColors.onPrimary : AppColors.primary)
                         : AppColors.textTertiary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 1),
                 Text(
                   label,
                   style: AppTextStyles.label.copyWith(
                     color: isSelected ? AppColors.primary : AppColors.textTertiary,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    fontSize: 11,
+                    fontSize: 10,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
