@@ -300,6 +300,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                 ),
               );
             },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.textPrimary,
+              side: BorderSide(color: AppColors.border),
+            ),
             child: const Text('Use'),
           ),
           onTap: () {

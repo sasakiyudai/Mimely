@@ -295,6 +295,10 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
                 );
               }
             },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.textPrimary,
+              side: BorderSide(color: AppColors.border),
+            ),
             icon: const Icon(Icons.replay, size: 18),
             label: const Text('Remix'),
           ),

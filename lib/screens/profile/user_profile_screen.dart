@@ -219,6 +219,10 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                         child: _isFollowing
                             ? OutlinedButton(
                                 onPressed: _isFollowActionLoading ? null : _toggleFollow,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.textPrimary,
+                                  side: BorderSide(color: AppColors.border),
+                                ),
                                 child: _isFollowActionLoading
                                     ? const SizedBox(
                                         width: 20,

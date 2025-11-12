@@ -139,6 +139,10 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _pickImage,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: BorderSide(color: AppColors.border),
+                        ),
                         icon: const Icon(Icons.photo_library_outlined, size: 20),
                         label: const Text('Photo'),
                       ),
@@ -147,6 +151,10 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _pickVideo,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: BorderSide(color: AppColors.border),
+                        ),
                         icon: const Icon(Icons.video_library_outlined, size: 20),
                         label: const Text('Video'),
                       ),
@@ -155,6 +163,10 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _takePhoto,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: BorderSide(color: AppColors.border),
+                        ),
                         icon: const Icon(Icons.camera_alt_outlined, size: 20),
                         label: const Text('Camera'),
                       ),
