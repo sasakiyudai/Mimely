@@ -11,6 +11,7 @@ import '../../widgets/comment_item.dart';
 import '../../widgets/media_player.dart';
 import '../create/create_screen.dart';
 import '../filters/filter_detail_screen.dart';
+import '../filters/modify_filter_screen.dart';
 import '../profile/user_profile_screen.dart';
 
 class MemeDetailScreen extends ConsumerStatefulWidget {
@@ -249,62 +250,137 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
   }
 
   Widget _buildActionsBar(GeneratedMedia media) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.divider,
+            width: 1,
+          ),
+        ),
+      ),
+      child: Column(
         children: [
-          // Like button
-          IconButton(
-            onPressed: () => _toggleLike(media),
-            icon: Icon(
-              _isLiked ? Icons.favorite : Icons.favorite_outline,
-              color: _isLiked ? AppColors.error : AppColors.textPrimary,
-            ),
-          ),
-          Text(
-            '${media.likeCount}',
-            style: AppTextStyles.bodyMedium,
-          ),
-          const SizedBox(width: 24),
+          // Social action buttons
+          Row(
+            children: [
+              // Like button with animation
+              _ActionButton(
+                icon: _isLiked ? Icons.favorite : Icons.favorite_outline,
+                label: _formatCount(media.likeCount),
+                color: _isLiked ? AppColors.like : AppColors.textPrimary,
+                onTap: () => _toggleLike(media),
+              ),
+              const SizedBox(width: 24),
 
-          // Comment button
-          IconButton(
-            onPressed: () {
-              // Scroll to comments and focus input
-              FocusScope.of(context).requestFocus();
-            },
-            icon: const Icon(Icons.chat_bubble_outline),
-          ),
-          Text(
-            '${media.commentCount}',
-            style: AppTextStyles.bodyMedium,
-          ),
+              // Comment button
+              _ActionButton(
+                icon: Icons.chat_bubble_outline,
+                label: _formatCount(media.commentCount),
+                color: AppColors.comment,
+                onTap: () {
+                  FocusScope.of(context).requestFocus();
+                },
+              ),
+              const SizedBox(width: 24),
 
-          const Spacer(),
+              // Remix count
+              _ActionButton(
+                icon: Icons.repeat_rounded,
+                label: _formatCount(media.remixCount),
+                color: AppColors.share,
+                onTap: null,
+              ),
 
-          // Remix button
-          OutlinedButton.icon(
-            onPressed: () {
-              if (media.filter != null) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => CreateScreen(
-                      preselectedFilter: media.filter,
+              const Spacer(),
+
+              // View count
+              Row(
+                children: [
+                  Icon(
+                    Icons.visibility_outlined,
+                    size: 18,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatCount(media.viewCount),
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                );
-              }
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.textPrimary,
-              side: BorderSide(color: AppColors.border),
-            ),
-            icon: const Icon(Icons.replay, size: 18),
-            label: const Text('Remix'),
+                ],
+              ),
+            ],
           ),
+
+          const SizedBox(height: 16),
+
+          // Try It and Modify buttons
+          if (media.filter != null)
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => CreateScreen(
+                            preselectedFilter: media.filter,
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: const Icon(Icons.auto_awesome, size: 20),
+                    label: const Text('Try It'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      // TODO: Navigate to Modify Mode
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => ModifyFilterScreen(
+                            filter: media.filter!,
+                          ),
+                        ),
+                      );
+                    },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const Text('Modify'),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
+  }
+
+  String _formatCount(int count) {
+    if (count >= 1000000) {
+      return '${(count / 1000000).toStringAsFixed(1)}M';
+    } else if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)}K';
+    }
+    return count.toString();
   }
 
   Widget _buildFilterInfo(GeneratedMedia media) {
@@ -594,6 +670,45 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// Action Button Widget
+class _ActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            size: 28,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

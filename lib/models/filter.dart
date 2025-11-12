@@ -64,4 +64,44 @@ class Filter {
   factory Filter.fromJson(Map<String, dynamic> json) => _$FilterFromJson(json);
 
   Map<String, dynamic> toJson() => _$FilterToJson(this);
+
+  Filter copyWith({
+    String? id,
+    String? creatorId,
+    String? name,
+    String? description,
+    String? promptTemplate,
+    String? thumbnailUrl,
+    String? category,
+    AIProvider? aiProvider,
+    String? aiModel,
+    Map<String, dynamic>? settings,
+    int? usedCount,
+    int? likeCount,
+    double? trendScore,
+    bool? isPublic,
+    bool? isFeatured,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return Filter(
+      id: id ?? this.id,
+      creatorId: creatorId ?? this.creatorId,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      promptTemplate: promptTemplate ?? this.promptTemplate,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      category: category ?? this.category,
+      aiProvider: aiProvider ?? this.aiProvider,
+      aiModel: aiModel ?? this.aiModel,
+      settings: settings ?? this.settings,
+      usedCount: usedCount ?? this.usedCount,
+      likeCount: likeCount ?? this.likeCount,
+      trendScore: trendScore ?? this.trendScore,
+      isPublic: isPublic ?? this.isPublic,
+      isFeatured: isFeatured ?? this.isFeatured,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }
