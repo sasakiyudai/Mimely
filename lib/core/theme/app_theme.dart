@@ -88,12 +88,12 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: AppColors.border.withOpacity(0.5)),
+          side: BorderSide(color: AppColors.border.withValues(alpha: 0.5)),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -187,12 +187,12 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: AppTextStyles.body.copyWith(color: AppColors.textSecondaryDark),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.surfaceDark,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: AppColors.borderDark.withOpacity(0.5)),
+          side: BorderSide(color: AppColors.borderDark.withValues(alpha: 0.5)),
         ),
       ),
       dividerTheme: DividerThemeData(

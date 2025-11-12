@@ -125,7 +125,30 @@ class FilterRepository {
         .eq('creator_id', user.id);
   }
 
-  // Like/Unlike filter
+  // Like filter
+  Future<void> likeFilter(String filterId) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not authenticated');
+
+    await _supabase.from('likes').insert({
+      'user_id': user.id,
+      'filter_id': filterId,
+    });
+  }
+
+  // Unlike filter
+  Future<void> unlikeFilter(String filterId) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not authenticated');
+
+    await _supabase
+        .from('likes')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('filter_id', filterId);
+  }
+
+  // Like/Unlike filter (toggle)
   Future<void> toggleLike(String filterId) async {
     final user = _supabase.auth.currentUser;
     if (user == null) throw Exception('User not authenticated');
@@ -139,18 +162,9 @@ class FilterRepository {
         .maybeSingle();
 
     if (existing != null) {
-      // Unlike
-      await _supabase
-          .from('likes')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('filter_id', filterId);
+      await unlikeFilter(filterId);
     } else {
-      // Like
-      await _supabase.from('likes').insert({
-        'user_id': user.id,
-        'filter_id': filterId,
-      });
+      await likeFilter(filterId);
     }
   }
 

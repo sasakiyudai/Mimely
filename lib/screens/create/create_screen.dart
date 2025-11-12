@@ -5,10 +5,16 @@ import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../models/filter.dart';
 import 'select_filter_screen.dart';
 
 class CreateScreen extends ConsumerStatefulWidget {
-  const CreateScreen({super.key});
+  final Filter? preselectedFilter;
+
+  const CreateScreen({
+    super.key,
+    this.preselectedFilter,
+  });
 
   @override
   ConsumerState<CreateScreen> createState() => _CreateScreenState();
@@ -72,6 +78,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           builder: (context) => SelectFilterScreen(
             sourceFile: _selectedFile!,
             isVideo: _isVideo,
+            preselectedFilter: widget.preselectedFilter,
           ),
         ),
       );

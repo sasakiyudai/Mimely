@@ -9,6 +9,9 @@ import '../../models/comment.dart';
 import '../../providers/repository_providers.dart';
 import '../../widgets/comment_item.dart';
 import '../../widgets/media_player.dart';
+import '../create/create_screen.dart';
+import '../filters/filter_detail_screen.dart';
+import '../profile/user_profile_screen.dart';
 
 class MemeDetailScreen extends ConsumerStatefulWidget {
   final String memeId;
@@ -282,10 +285,15 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
           // Remix button
           OutlinedButton.icon(
             onPressed: () {
-              // TODO: Navigate to create screen with this filter
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Remix functionality coming soon')),
-              );
+              if (media.filter != null) {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => CreateScreen(
+                      preselectedFilter: media.filter,
+                    ),
+                  ),
+                );
+              }
             },
             icon: const Icon(Icons.replay, size: 18),
             label: const Text('Remix'),
@@ -300,7 +308,11 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
 
     return InkWell(
       onTap: () {
-        // TODO: Navigate to filter detail
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => FilterDetailScreen(filterId: filter.id),
+          ),
+        );
       },
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -362,7 +374,13 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
   Widget _buildCreatorInfo(GeneratedMedia media) {
     return InkWell(
       onTap: () {
-        // TODO: Navigate to user profile
+        if (media.creator != null) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => UserProfileScreen(userId: media.creator!.id),
+            ),
+          );
+        }
       },
       child: Padding(
         padding: const EdgeInsets.all(16),

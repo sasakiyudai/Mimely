@@ -7,6 +7,8 @@ import '../../providers/repository_providers.dart';
 import '../../models/filter.dart';
 import '../../models/user_profile.dart';
 import '../profile/user_profile_screen.dart';
+import '../create/create_screen.dart';
+import '../filters/filter_detail_screen.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -290,17 +292,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
           trailing: OutlinedButton(
             onPressed: () {
-              // TODO: Navigate to create screen with this filter
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Create with filter functionality coming soon'),
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => CreateScreen(
+                    preselectedFilter: filter,
+                  ),
                 ),
               );
             },
             child: const Text('Use'),
           ),
           onTap: () {
-            // TODO: Show filter details
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => FilterDetailScreen(filterId: filter.id),
+              ),
+            );
           },
         );
       },

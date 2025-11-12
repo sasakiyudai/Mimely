@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/filter.dart';
@@ -11,11 +10,13 @@ import 'generation_screen.dart';
 class SelectFilterScreen extends ConsumerStatefulWidget {
   final File sourceFile;
   final bool isVideo;
+  final Filter? preselectedFilter;
 
   const SelectFilterScreen({
     super.key,
     required this.sourceFile,
     required this.isVideo,
+    this.preselectedFilter,
   });
 
   @override
@@ -25,6 +26,35 @@ class SelectFilterScreen extends ConsumerStatefulWidget {
 class _SelectFilterScreenState extends ConsumerState<SelectFilterScreen> {
   String _selectedCategory = 'All';
   Filter? _selectedFilter;
+
+  @override
+  void initState() {
+    super.initState();
+    // Auto-select preselected filter if provided
+    if (widget.preselectedFilter != null) {
+      _selectedFilter = widget.preselectedFilter;
+      // Auto-navigate to generation if filter is preselected
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _navigateToGeneration();
+        }
+      });
+    }
+  }
+
+  void _navigateToGeneration() {
+    if (_selectedFilter != null) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => GenerationScreen(
+            sourceFile: widget.sourceFile,
+            isVideo: widget.isVideo,
+            filter: _selectedFilter!,
+          ),
+        ),
+      );
+    }
+  }
 
   final List<String> _categories = [
     'All',

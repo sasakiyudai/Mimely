@@ -109,7 +109,7 @@ class _MediaPlayerState extends State<MediaPlayer> {
           if (!_isPlaying)
             Container(
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.3),
+                color: Colors.black.withValues(alpha: 0.3),
               ),
               child: const Icon(
                 Icons.play_circle_outline,
@@ -140,7 +140,7 @@ class _MediaPlayerState extends State<MediaPlayer> {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            Colors.black.withOpacity(0.7),
+            Colors.black.withValues(alpha: 0.7),
             Colors.transparent,
           ],
         ),

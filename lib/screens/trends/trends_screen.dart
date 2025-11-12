@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/filter.dart';
 import '../../providers/repository_providers.dart';
+import '../create/create_screen.dart';
 
 // Trending filters provider
 final trendingFiltersProvider =
@@ -113,7 +114,7 @@ class _FilterCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border.withOpacity(0.5)),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
@@ -180,7 +181,13 @@ class _FilterCard extends StatelessWidget {
           // Use button
           OutlinedButton(
             onPressed: () {
-              // TODO: Navigate to create with filter
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => CreateScreen(
+                    preselectedFilter: filter,
+                  ),
+                ),
+              );
             },
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
