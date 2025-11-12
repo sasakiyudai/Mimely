@@ -9,7 +9,7 @@ import requests
 import json
 from pathlib import Path
 
-# OpenAI API Key from supabase functions .env
+# OpenAI API Key from environment variable
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
 if not OPENAI_API_KEY:
     raise ValueError("OPENAI_API_KEY environment variable is required")
