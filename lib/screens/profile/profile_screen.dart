@@ -185,6 +185,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               context.go('/auth/signin');
                             }
                           },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textPrimary,
+                            side: BorderSide(color: AppColors.border),
+                          ),
                           child: const Text('Sign Out'),
                         ),
                       ],

@@ -28,6 +28,14 @@ class AppTheme {
         titleTextStyle: AppTextStyles.h2.copyWith(
           color: AppColors.onSurface,
         ),
+        iconTheme: IconThemeData(
+          color: AppColors.textPrimary,
+          size: 24,
+        ),
+        actionsIconTheme: IconThemeData(
+          color: AppColors.textPrimary,
+          size: 24,
+        ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
@@ -35,6 +43,27 @@ class AppTheme {
         unselectedItemColor: AppColors.textSecondary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.surface,
+        indicatorColor: AppColors.inputBackground,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return IconThemeData(color: AppColors.primary, size: 24);
+          }
+          return IconThemeData(color: AppColors.textSecondary, size: 24);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppTextStyles.caption.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            );
+          }
+          return AppTextStyles.caption.copyWith(
+            color: AppColors.textSecondary,
+          );
+        }),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -46,6 +75,14 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: AppTextStyles.button,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimary,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -164,6 +201,14 @@ class AppTheme {
         titleTextStyle: AppTextStyles.h2.copyWith(
           color: AppColors.onSurfaceDark,
         ),
+        iconTheme: IconThemeData(
+          color: AppColors.textPrimaryDark,
+          size: 24,
+        ),
+        actionsIconTheme: IconThemeData(
+          color: AppColors.textPrimaryDark,
+          size: 24,
+        ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.surfaceDark,
@@ -171,6 +216,27 @@ class AppTheme {
         unselectedItemColor: AppColors.textSecondaryDark,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.surfaceDark,
+        indicatorColor: AppColors.inputBackgroundDark,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return IconThemeData(color: AppColors.primaryDark, size: 24);
+          }
+          return IconThemeData(color: AppColors.textSecondaryDark, size: 24);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppTextStyles.caption.copyWith(
+              color: AppColors.primaryDark,
+              fontWeight: FontWeight.w600,
+            );
+          }
+          return AppTextStyles.caption.copyWith(
+            color: AppColors.textSecondaryDark,
+          );
+        }),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -182,6 +248,14 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: AppTextStyles.button,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primaryDark,
+        foregroundColor: AppColors.onPrimaryDark,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
