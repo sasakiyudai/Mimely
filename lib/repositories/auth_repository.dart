@@ -102,4 +102,94 @@ class AuthRepository {
 
     await _supabase.from('profiles').update(updates).eq('id', user.id);
   }
+
+  // Follow a user
+  Future<void> followUser(String targetUserId) async {
+    final user = currentUser;
+    if (user == null) throw Exception('User not authenticated');
+
+    if (user.id == targetUserId) {
+      throw Exception('Cannot follow yourself');
+    }
+
+    await _supabase.from('follows').insert({
+      'follower_id': user.id,
+      'following_id': targetUserId,
+    });
+  }
+
+  // Unfollow a user
+  Future<void> unfollowUser(String targetUserId) async {
+    final user = currentUser;
+    if (user == null) throw Exception('User not authenticated');
+
+    await _supabase
+        .from('follows')
+        .delete()
+        .eq('follower_id', user.id)
+        .eq('following_id', targetUserId);
+  }
+
+  // Check if current user is following target user
+  Future<bool> isFollowing(String targetUserId) async {
+    final user = currentUser;
+    if (user == null) return false;
+
+    final response = await _supabase
+        .from('follows')
+        .select()
+        .eq('follower_id', user.id)
+        .eq('following_id', targetUserId)
+        .maybeSingle();
+
+    return response != null;
+  }
+
+  // Get user profile by ID
+  Future<UserProfile?> getUserProfile(String userId) async {
+    final response = await _supabase
+        .from('profiles')
+        .select()
+        .eq('id', userId)
+        .maybeSingle();
+
+    if (response == null) return null;
+    return UserProfile.fromJson(response);
+  }
+
+  // Get user profile by username
+  Future<UserProfile?> getUserProfileByUsername(String username) async {
+    final response = await _supabase
+        .from('profiles')
+        .select()
+        .eq('username', username)
+        .maybeSingle();
+
+    if (response == null) return null;
+    return UserProfile.fromJson(response);
+  }
+
+  // Get followers list
+  Future<List<UserProfile>> getFollowers(String userId) async {
+    final response = await _supabase
+        .from('follows')
+        .select('follower:profiles!follower_id(*)')
+        .eq('following_id', userId);
+
+    return (response as List)
+        .map((item) => UserProfile.fromJson(item['follower']))
+        .toList();
+  }
+
+  // Get following list
+  Future<List<UserProfile>> getFollowing(String userId) async {
+    final response = await _supabase
+        .from('follows')
+        .select('following:profiles!following_id(*)')
+        .eq('follower_id', userId);
+
+    return (response as List)
+        .map((item) => UserProfile.fromJson(item['following']))
+        .toList();
+  }
 }

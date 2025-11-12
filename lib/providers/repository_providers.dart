@@ -4,6 +4,8 @@ import '../repositories/generated_media_repository.dart';
 import '../repositories/filter_repository.dart';
 import '../repositories/storage_repository.dart';
 import '../repositories/media_asset_repository.dart';
+import '../services/ai_generation_service.dart';
+import '../services/media_service.dart';
 import 'supabase_provider.dart';
 
 // Auth repository provider
@@ -34,4 +36,15 @@ final storageRepositoryProvider = Provider<StorageRepository>((ref) {
 final mediaAssetRepositoryProvider = Provider<MediaAssetRepository>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
   return MediaAssetRepository(supabase);
+});
+
+// AI generation service provider
+final aiGenerationServiceProvider = Provider<AIGenerationService>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  return AIGenerationService(supabase);
+});
+
+// Media service provider
+final mediaServiceProvider = Provider<MediaService>((ref) {
+  return MediaService();
 });

@@ -1,16 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../providers/supabase_provider.dart';
 import '../../providers/repository_providers.dart';
+import '../../models/user_profile.dart';
+import 'edit_profile_screen.dart';
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  UserProfile? _profile;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      final authRepo = ref.read(authRepositoryProvider);
+      final profile = await authRepo.getCurrentUserProfile();
+      if (mounted) {
+        setState(() {
+          _profile = profile;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _navigateToEditProfile() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const EditProfileScreen(),
+      ),
+    );
+    // Reload profile after returning from edit
+    _loadProfile();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
 
     return Scaffold(
@@ -31,7 +77,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: user == null
+      body: user == null || _isLoading
           ? const Center(
               child: CircularProgressIndicator(),
             )
@@ -44,22 +90,53 @@ class ProfileScreen extends ConsumerWidget {
                   CircleAvatar(
                     radius: 48,
                     backgroundColor: AppColors.primary,
-                    child: Text(
-                      (user.email?.substring(0, 1).toUpperCase() ?? 'U'),
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.onPrimary,
-                      ),
-                    ),
+                    backgroundImage: _profile?.avatarUrl != null
+                        ? CachedNetworkImageProvider(_profile!.avatarUrl!)
+                        : null,
+                    child: (_profile?.avatarUrl == null)
+                        ? Text(
+                            (_profile?.username?.substring(0, 1).toUpperCase() ??
+                                user.email?.substring(0, 1).toUpperCase() ??
+                                'U'),
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.onPrimary,
+                            ),
+                          )
+                        : null,
                   ),
                   const SizedBox(height: 16),
 
-                  // Email
+                  // Display name or username
                   Text(
-                    user.email ?? 'No email',
+                    _profile?.displayName ?? _profile?.username ?? 'User',
                     style: AppTextStyles.h3,
                   ),
+                  const SizedBox(height: 4),
+
+                  // Username or email
+                  Text(
+                    _profile?.username != null
+                        ? '@${_profile!.username}'
+                        : user.email ?? '',
+                    style: AppTextStyles.body.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+
+                  // Bio
+                  if (_profile?.bio != null) ...[
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 48),
+                      child: Text(
+                        _profile!.bio!,
+                        style: AppTextStyles.body,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 32),
 
                   // Stats
@@ -70,15 +147,15 @@ class ProfileScreen extends ConsumerWidget {
                       children: [
                         _StatColumn(
                           label: 'Creations',
-                          value: '0',
+                          value: '${_profile?.mediaCount ?? 0}',
                         ),
                         _StatColumn(
                           label: 'Followers',
-                          value: '0',
+                          value: '${_profile?.followersCount ?? 0}',
                         ),
                         _StatColumn(
                           label: 'Following',
-                          value: '0',
+                          value: '${_profile?.followingCount ?? 0}',
                         ),
                       ],
                     ),
@@ -91,9 +168,7 @@ class ProfileScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         ElevatedButton(
-                          onPressed: () {
-                            // TODO: Navigate to edit profile
-                          },
+                          onPressed: _navigateToEditProfile,
                           child: const Text('Edit Profile'),
                         ),
                         const SizedBox(height: 12),

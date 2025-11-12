@@ -6,6 +6,8 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/filter.dart';
+import '../../models/media_asset.dart';
+import '../../models/generated_media.dart';
 import '../../providers/repository_providers.dart';
 
 class GenerationScreen extends ConsumerStatefulWidget {
@@ -40,45 +42,69 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
       // Step 1: Upload source media
       setState(() {
         _state = GenerationState.uploading;
-        _progress = 0.2;
+        _progress = 0.1;
       });
-      await Future.delayed(const Duration(milliseconds: 500));
 
       final storageRepo = ref.read(storageRepositoryProvider);
       final mediaPath = await storageRepo.uploadMediaAsset(widget.sourceFile);
 
-      // Step 2: Create media asset record
-      setState(() => _progress = 0.4);
-      await Future.delayed(const Duration(milliseconds: 300));
+      setState(() => _progress = 0.2);
 
-      // Step 3: Start AI generation
+      // Step 2: Create media asset record in database
+      final mediaAssetRepo = ref.read(mediaAssetRepositoryProvider);
+      final fileSize = await widget.sourceFile.length();
+
+      final mediaAsset = await mediaAssetRepo.createAsset(
+        storagePath: mediaPath,
+        fileType: widget.isVideo ? FileType.video : FileType.image,
+        fileSize: fileSize,
+      );
+
+      setState(() => _progress = 0.3);
+
+      // Step 3: Start AI generation via Edge Function
       setState(() {
         _state = GenerationState.generating;
-        _progress = 0.6;
+        _progress = 0.4;
       });
 
-      // Simulate AI generation (in real app, this would call Edge Function)
-      await Future.delayed(const Duration(seconds: 3));
+      final aiService = ref.read(aiGenerationServiceProvider);
+      final generatedMediaId = await aiService.generateMedia(
+        mediaAssetId: mediaAsset.id,
+        filterId: widget.filter.id,
+      );
 
-      setState(() => _progress = 0.8);
+      // Step 4: Poll for generation completion
+      await for (final status in aiService.pollGenerationStatus(generatedMediaId)) {
+        if (!mounted) break;
 
-      // Step 4: Save result
-      setState(() {
-        _state = GenerationState.saving;
-        _progress = 0.9;
-      });
-      await Future.delayed(const Duration(milliseconds: 500));
+        // Update progress based on status
+        double newProgress = _progress;
+        switch (status.status) {
+          case GenerationStatus.pending:
+            newProgress = 0.5;
+            break;
+          case GenerationStatus.processing:
+            newProgress = 0.7;
+            break;
+          case GenerationStatus.completed:
+            newProgress = 1.0;
+            setState(() {
+              _state = GenerationState.completed;
+              _progress = newProgress;
+            });
 
-      // Step 5: Complete
-      setState(() {
-        _state = GenerationState.completed;
-        _progress = 1.0;
-      });
+            // Navigate to detail screen after short delay
+            await Future.delayed(const Duration(milliseconds: 800));
+            if (mounted) {
+              context.go('/main/detail/${status.id}');
+            }
+            return;
+          case GenerationStatus.failed:
+            throw Exception(status.errorMessage ?? 'Generation failed');
+        }
 
-      // Navigate back to main screen after short delay
-      await Future.delayed(const Duration(seconds: 1));
-      if (mounted) {
-        context.go('/main');
+        setState(() => _progress = newProgress);
       }
     } catch (e) {
       setState(() {

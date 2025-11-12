@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/generated_media.dart';
@@ -221,11 +222,17 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.share_outlined),
-          onPressed: () {
-            // TODO: Implement share functionality
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Share functionality coming soon')),
-            );
+          onPressed: () async {
+            try {
+              final mediaService = ref.read(mediaServiceProvider);
+              await mediaService.shareMedia(media);
+            } catch (e) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Failed to share: $e')),
+                );
+              }
+            }
           },
         ),
         IconButton(
@@ -494,21 +501,73 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
             ListTile(
               leading: const Icon(Icons.download_outlined),
               title: const Text('Download'),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Download functionality coming soon')),
-                );
+                try {
+                  // Show loading indicator
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Downloading...'),
+                      duration: Duration(seconds: 30),
+                    ),
+                  );
+
+                  final mediaService = ref.read(mediaServiceProvider);
+                  final filePath = await mediaService.downloadMedia(media);
+
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Downloaded to: $filePath'),
+                        backgroundColor: AppColors.primary,
+                        duration: const Duration(seconds: 3),
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Failed to download: $e'),
+                        backgroundColor: AppColors.error,
+                      ),
+                    );
+                  }
+                }
               },
             ),
             ListTile(
               leading: const Icon(Icons.link_outlined),
               title: const Text('Copy Link'),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Link copied to clipboard')),
-                );
+                try {
+                  final mediaService = ref.read(mediaServiceProvider);
+                  final url = mediaService.getMediaShareUrl(media);
+
+                  // Copy to clipboard using share_plus
+                  await Share.share(url, subject: 'Check out this meme!');
+
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Shared!'),
+                        backgroundColor: AppColors.primary,
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Failed to share: $e'),
+                        backgroundColor: AppColors.error,
+                      ),
+                    );
+                  }
+                }
               },
             ),
           ],
@@ -521,7 +580,11 @@ class _MemeDetailScreenState extends ConsumerState<MemeDetailScreen> {
 // Providers
 final memeDetailProvider = FutureProvider.autoDispose.family<GeneratedMedia, String>((ref, memeId) async {
   final repo = ref.watch(generatedMediaRepositoryProvider);
-  return await repo.getMediaById(memeId);
+  final media = await repo.getMediaById(memeId);
+  if (media == null) {
+    throw Exception('Media not found');
+  }
+  return media;
 });
 
 final commentsProvider = FutureProvider.autoDispose.family<List<Comment>, String>((ref, memeId) async {
