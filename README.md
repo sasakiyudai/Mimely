@@ -27,11 +27,12 @@ cd Mimely
 # Install dependencies
 flutter pub get
 
-# Start Supabase (local development)
-make supabase-start
+# Start development environment (Supabase + Edge Functions)
+make dev
 
 # Run the app
 flutter run
+# Or: make ios / make android
 ```
 
 For detailed setup instructions, see **[SETUP.md](SETUP.md)**.
@@ -105,20 +106,21 @@ supabase/
 ## 🧪 Development
 
 ```bash
-# Install dependencies
-make setup
+# Initial setup
+make setup               # Install dependencies + start Supabase
 
-# Run development server
-make dev
+# Development
+make dev                 # Start Supabase + Edge Functions
+make dev-stop            # Stop all services
+make dev-status          # Check what's running
 
-# Run on iOS
-make ios
+# Run app
+make ios                 # Run on iOS simulator
+make android             # Run on Android emulator
 
-# Run on Android
-make android
-
-# Run tests
-make test
+# Edge Functions
+make logs-functions      # View Edge Function logs
+make functions-deploy    # Deploy to production
 
 # View all commands
 make help

@@ -70,19 +70,38 @@ cd Mimely
 flutter pub get
 ```
 
-### 3. Supabase Setup
+### 3. Environment Configuration
 
-#### Option A: Local Development
+Create a `.env` file in the project root:
+
+```env
+# Supabase
+SUPABASE_URL=your_supabase_url
+SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### 4. Supabase Setup
+
+#### Option A: Local Development (Recommended)
 
 ```bash
-# Initialize Supabase
-make supabase-init  # or: supabase init
+# Start everything (Supabase + Edge Functions)
+make dev
 
-# Start local Supabase
-make supabase-start  # or: supabase start
+# Or start manually:
+make supabase-start      # Start Supabase
+make functions-serve     # Start Edge Functions (foreground)
+```
 
-# Run migrations
-make supabase-migrate  # or: supabase db reset
+The `make dev` command automatically:
+- ✅ Starts Supabase (database, auth, storage, studio)
+- ✅ Starts Edge Functions in background
+- ✅ Shows all available endpoints
+
+Check status:
+```bash
+make dev-status         # Check what's running
+make logs-functions     # View Edge Function logs
 ```
 
 #### Option B: Supabase Cloud
@@ -95,43 +114,52 @@ make supabase-migrate  # or: supabase db reset
    supabase db push
    ```
 
-### 4. Environment Configuration
+### 5. Configure AI API Keys (Local Development)
 
-Create a `.env` file in the project root:
+For local Edge Function development, create `.env` file in `supabase/functions/`:
 
-```env
-# Supabase
-SUPABASE_URL=your_supabase_url
-SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# AI Provider API Keys
+```bash
+# Create functions env file
+cat > supabase/functions/.env << EOF
 OPENAI_API_KEY=your_openai_api_key
 REPLICATE_API_KEY=your_replicate_api_key
 RUNWAY_API_KEY=your_runway_api_key
 PIKA_API_KEY=your_pika_api_key
+EOF
 ```
 
-### 5. Deploy Edge Functions
+**Note**: This file is gitignored for security.
+
+### 6. Deploy Edge Functions (Production Only)
 
 ```bash
-# Deploy the generate-media function
+# Link to your Supabase project
+supabase link --project-ref your-project-ref
+
+# Deploy using Make
+make functions-deploy
+
+# Or deploy manually
 supabase functions deploy generate-media
 
-# Set environment secrets
+# Set production secrets
 supabase secrets set OPENAI_API_KEY=your_key
 supabase secrets set REPLICATE_API_KEY=your_key
 supabase secrets set RUNWAY_API_KEY=your_key
 supabase secrets set PIKA_API_KEY=your_key
 ```
 
-### 6. Generate Code
+### 7. Generate Code
 
 ```bash
 # Generate JSON serialization and other generated files
 dart run build_runner build --delete-conflicting-outputs
+
+# Or use Make
+make flutter-gen
 ```
 
-### 7. Run the App
+### 8. Run the App
 
 ```bash
 # iOS
@@ -252,15 +280,40 @@ Video generation and transformation.
 
 ## Makefile Commands
 
+### Development Workflow
 ```bash
-# Supabase
-make supabase-init       # Initialize Supabase project
-make supabase-start      # Start local Supabase
-make supabase-status     # Check Supabase status
-make supabase-stop       # Stop local Supabase
-make supabase-migrate    # Run database migrations
+make dev                 # Start everything (Supabase + Edge Functions)
+make dev-stop            # Stop all services
+make dev-status          # Check what's running
+make dev-logs            # View all logs
+```
 
-# Development
+### Edge Functions
+```bash
+make functions-serve     # Run Edge Functions (foreground)
+make functions-deploy    # Deploy to production
+make logs-functions      # View function logs
+```
+
+### Supabase
+```bash
+make supabase-start      # Start local Supabase
+make supabase-stop       # Stop local Supabase
+make supabase-status     # Check status
+make supabase-reset      # Reset database
+make open-studio         # Open Supabase Studio
+```
+
+### Flutter
+```bash
+make ios                 # Run on iOS
+make android             # Run on Android
+make flutter-gen         # Generate code
+make flutter-clean       # Clean build cache
+```
+
+### All Commands
+```bash
 make help                # Show all available commands
 ```
 

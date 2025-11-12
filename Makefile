@@ -1,4 +1,4 @@
-.PHONY: help setup clean supabase-start supabase-stop supabase-reset supabase-status flutter-get flutter-gen flutter-clean ios android ios-release android-release dev dev-stop dev-logs devices doctor upgrade open-studio logs-db logs-api logs-studio ps-supabase
+.PHONY: help setup clean supabase-start supabase-stop supabase-reset supabase-status flutter-get flutter-gen flutter-clean ios android ios-release android-release dev dev-stop dev-logs devices doctor upgrade open-studio logs-db logs-api logs-studio logs-functions ps-supabase functions-serve functions-deploy
 
 # デフォルトターゲット
 help: ## ヘルプを表示
@@ -13,9 +13,14 @@ help: ## ヘルプを表示
 	@echo ""
 	@echo "ログ表示:"
 	@echo "  make dev-logs             # 全ログ表示（Supabase）"
+	@echo "  make logs-functions       # Edge Functionsログ"
 	@echo "  make logs-db              # データベースログ"
 	@echo "  make logs-api             # APIログ"
 	@echo "  make logs-studio          # Studioログ"
+	@echo ""
+	@echo "Edge Functions:"
+	@echo "  make functions-serve      # Edge Functionsをローカル実行"
+	@echo "  make functions-deploy     # Edge Functionsをデプロイ"
 
 # ============================================================
 # セットアップ
@@ -164,11 +169,22 @@ android-release: ## Androidを実機でReleaseモード実行
 # 開発環境
 # ============================================================
 
-dev: ## 開発環境を起動（Supabase）
+dev: ## 開発環境を起動（Supabase + Edge Functions）
 	@echo "🚀 開発環境を起動中..."
 	@echo ""
 	@echo "1️⃣  Supabaseを起動..."
 	@$(MAKE) supabase-start
+	@echo ""
+	@echo "2️⃣  Edge Functionsを起動..."
+	@echo "   バックグラウンドで実行中..."
+	@nohup supabase functions serve > /tmp/supabase-functions.log 2>&1 & echo $$! > /tmp/supabase-functions.pid
+	@sleep 2
+	@if ps -p $$(cat /tmp/supabase-functions.pid 2>/dev/null) > /dev/null 2>&1; then \
+		echo "   ✅ Edge Functions起動完了"; \
+	else \
+		echo "   ⚠️  Edge Functions起動に失敗しました"; \
+		echo "   ログ: tail -f /tmp/supabase-functions.log"; \
+	fi
 	@echo ""
 	@echo "🎉 開発環境起動完了！"
 	@echo ""
@@ -176,6 +192,11 @@ dev: ## 開発環境を起動（Supabase）
 	@echo "  • Supabase Studio:    http://localhost:54323"
 	@echo "  • Database:           postgresql://postgres:postgres@127.0.0.1:54322/postgres"
 	@echo "  • API URL:            http://localhost:54321"
+	@echo "  • Edge Functions:     http://localhost:54321/functions/v1"
+	@echo ""
+	@echo "📝 ログ確認:"
+	@echo "  make logs-functions   # Edge Functionsのログ"
+	@echo "  make dev-logs         # 全ログ"
 	@echo ""
 	@echo "📱 次のステップ:"
 	@echo "  make ios              # iOSアプリを起動"
@@ -186,6 +207,15 @@ dev: ## 開発環境を起動（Supabase）
 
 dev-stop: ## 開発環境を停止
 	@echo "⏹️  開発環境を停止中..."
+	@echo "🔧 Edge Functionsを停止中..."
+	@if [ -f /tmp/supabase-functions.pid ]; then \
+		PID=$$(cat /tmp/supabase-functions.pid); \
+		if ps -p $$PID > /dev/null 2>&1; then \
+			kill $$PID 2>/dev/null || true; \
+			echo "   ✅ Edge Functions停止完了"; \
+		fi; \
+		rm -f /tmp/supabase-functions.pid; \
+	fi
 	@echo "🗄️  Supabaseを停止中..."
 	@$(MAKE) supabase-stop
 	@echo "✅ すべて停止しました"
@@ -197,6 +227,13 @@ dev-status: ## 開発環境のステータスを確認
 	@if docker ps --filter "name=supabase" --format "{{.Names}}" | grep -q "supabase"; then \
 		echo "  ✅ 起動中"; \
 		supabase status 2>/dev/null || true; \
+	else \
+		echo "  ❌ 停止中"; \
+	fi
+	@echo ""
+	@echo "🔧 Edge Functions:"
+	@if [ -f /tmp/supabase-functions.pid ] && ps -p $$(cat /tmp/supabase-functions.pid) > /dev/null 2>&1; then \
+		echo "  ✅ 起動中 (PID: $$(cat /tmp/supabase-functions.pid))"; \
 	else \
 		echo "  ❌ 停止中"; \
 	fi
@@ -353,6 +390,44 @@ logs-studio: ## Supabase Studioのログを表示
 	echo "コンテナ: $$CONTAINER"; \
 	docker logs $$CONTAINER --tail 100 -f
 
+logs-functions: ## Edge Functionsのログを表示
+	@echo "📊 Edge Functionsログを表示中..."
+	@if [ -f /tmp/supabase-functions.log ]; then \
+		tail -f /tmp/supabase-functions.log; \
+	else \
+		echo "❌ ログファイルが見つかりません"; \
+		echo "先に 'make dev' を実行してください"; \
+	fi
+
 ps-supabase: ## Supabaseのプロセス一覧を表示
 	@echo "🐳 Supabaseコンテナ一覧:"
 	@docker ps --filter "name=supabase" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+# ============================================================
+# Edge Functions管理
+# ============================================================
+
+functions-serve: ## Edge Functionsをローカルで実行（フォアグラウンド）
+	@echo "🔧 Edge Functionsを起動中..."
+	@echo "Ctrl+C で停止"
+	@echo ""
+	supabase functions serve
+
+functions-deploy: ## Edge Functionsをデプロイ
+	@echo "🚀 Edge Functionsをデプロイ中..."
+	@if [ -z "$$(supabase projects list 2>/dev/null)" ]; then \
+		echo "❌ プロジェクトにリンクされていません"; \
+		echo "先に 'supabase link' を実行してください"; \
+		exit 1; \
+	fi
+	@echo ""
+	@echo "デプロイ可能なFunctions:"
+	@ls -1 supabase/functions/ | grep -v "^_" | sed 's/^/  • /'
+	@echo ""
+	@read -p "デプロイしますか? (y/N): " confirm; \
+	if [ "$$confirm" = "y" ] || [ "$$confirm" = "Y" ]; then \
+		supabase functions deploy; \
+		echo "✅ デプロイ完了！"; \
+	else \
+		echo "❌ キャンセルしました"; \
+	fi
