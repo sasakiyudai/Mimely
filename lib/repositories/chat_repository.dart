@@ -13,24 +13,41 @@ class ChatRepository {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) throw Exception('Not authenticated');
 
+    // Get chat IDs where user is a member
+    final memberResponse = await _supabase
+        .from('chat_members')
+        .select('chat_id')
+        .eq('user_id', userId);
+
+    final chatIds = (memberResponse as List).map((m) => m['chat_id']).toList();
+
+    if (chatIds.isEmpty) return [];
+
+    // Get chats with messages
     final response = await _supabase
         .from('chats')
-        .select('''
-          *,
-          chat_members!inner(user_id),
-          messages(content, created_at, message_type)
-        ''')
-        .eq('chat_members.user_id', userId)
+        .select('*')
+        .inFilter('id', chatIds)
         .order('updated_at', ascending: false);
 
-    return (response as List).map((chatData) {
+    // For each chat, get the last message
+    final chats = <Chat>[];
+    for (final chatData in response as List) {
+      final chatId = chatData['id'];
+
       // Get last message
-      final messages = chatData['messages'] as List?;
+      final messagesResponse = await _supabase
+          .from('messages')
+          .select('content, created_at, message_type')
+          .eq('chat_id', chatId)
+          .order('created_at', ascending: false)
+          .limit(1);
+
       String? lastMessage;
       DateTime? lastMessageAt;
 
-      if (messages != null && messages.isNotEmpty) {
-        final lastMsg = messages.first;
+      if ((messagesResponse as List).isNotEmpty) {
+        final lastMsg = messagesResponse.first;
         lastMessage = lastMsg['message_type'] == 'text'
             ? lastMsg['content']
             : lastMsg['message_type'] == 'meme' ? '📸 Sent a meme' : '🖼️ Sent an image';
@@ -38,11 +55,13 @@ class ChatRepository {
       }
 
       final chat = Chat.fromJson(chatData);
-      return chat.copyWith(
+      chats.add(chat.copyWith(
         lastMessage: lastMessage,
         lastMessageAt: lastMessageAt,
-      );
-    }).toList();
+      ));
+    }
+
+    return chats;
   }
 
   // Get messages for a specific chat

@@ -6,6 +6,7 @@ import '../screens/auth/sign_in_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
 import '../screens/main/main_screen.dart';
 import '../screens/detail/meme_detail_screen.dart';
+import '../screens/chat/chat_detail_screen.dart';
 import '../screens/splash_screen.dart';
 
 // Router provider
@@ -59,6 +60,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) {
               final id = state.pathParameters['id']!;
               return MemeDetailScreen(memeId: id);
+            },
+          ),
+          GoRoute(
+            path: 'chat/:id',
+            builder: (context, state) {
+              final id = state.pathParameters['id']!;
+              return ChatDetailScreen(chatId: id);
             },
           ),
         ],
