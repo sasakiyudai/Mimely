@@ -1,6 +1,10 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 class SupabaseConfig {
-  // SupabaseのプロジェクトURLとAPIキーをここに設定してください
-  // これらの値はSupabaseのダッシュボードから取得できます
-  static const String supabaseUrl = 'YOUR_SUPABASE_URL';
-  static const String supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY';
+  // SupabaseのプロジェクトURLとAPIキーを.envファイルから取得
+  static String get supabaseUrl =>
+      dotenv.env['SUPABASE_URL'] ?? '';
+
+  static String get supabaseAnonKey =>
+      dotenv.env['SUPABASE_ANON_KEY'] ?? '';
 }
