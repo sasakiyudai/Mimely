@@ -63,6 +63,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     try {
       final authRepo = ref.read(authRepositoryProvider);
       await authRepo.signInWithGoogle();
+
+      if (mounted) {
+        context.go('/main');
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -220,6 +224,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   // Social sign in
                   OutlinedButton.icon(
                     onPressed: _isLoading ? null : _signInWithGoogle,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.textPrimary,
+                      side: BorderSide(color: AppColors.border),
+                    ),
                     icon: const Icon(Icons.login, size: 20),
                     label: const Text('Continue with Google'),
                   ),

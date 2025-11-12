@@ -1,4 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../models/user_profile.dart';
 
 class AuthRepository {
@@ -41,12 +43,64 @@ class AuthRepository {
     );
   }
 
-  // Sign in with Google
-  Future<bool> signInWithGoogle() async {
-    return await _supabase.auth.signInWithOAuth(
-      OAuthProvider.google,
-      redirectTo: 'mimely://login-callback',
+  // Sign in with Google (Native)
+  Future<AuthResponse> signInWithGoogle() async {
+    // Get client IDs from environment
+    final webClientId = dotenv.env['GOOGLE_WEB_CLIENT_ID'];
+    final iosClientId = dotenv.env['GOOGLE_IOS_CLIENT_ID'];
+
+    if (webClientId == null) {
+      throw AuthException('Google Web Client ID not configured');
+    }
+
+    // Initialize Google Sign In
+    final googleSignIn = GoogleSignIn(
+      serverClientId: webClientId,
+      clientId: iosClientId, // iOS only
+      scopes: ['email', 'profile'],
     );
+
+    try {
+      // Attempt lightweight authentication first (iOS)
+      GoogleSignInAccount? googleUser;
+      try {
+        googleUser = await googleSignIn.signInSilently();
+      } catch (e) {
+        // If silent sign-in fails, use interactive sign-in
+        googleUser = null;
+      }
+
+      // If no user from silent sign-in, show Google sign-in UI
+      if (googleUser == null) {
+        googleUser = await googleSignIn.signIn();
+      }
+
+      if (googleUser == null) {
+        throw AuthException('Google sign-in was cancelled');
+      }
+
+      // Get authentication details
+      final googleAuth = await googleUser.authentication;
+      final idToken = googleAuth.idToken;
+      final accessToken = googleAuth.accessToken;
+
+      if (idToken == null) {
+        throw AuthException('No ID Token found');
+      }
+
+      // Sign in to Supabase with Google credentials
+      final response = await _supabase.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+        accessToken: accessToken,
+      );
+
+      return response;
+    } catch (e) {
+      // Sign out from Google on error
+      await googleSignIn.signOut();
+      rethrow;
+    }
   }
 
   // Sign in with Apple
